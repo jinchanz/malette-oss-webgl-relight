@@ -1,0 +1,47 @@
+{
+  "name": "relight-portrait",
+  "version": "0.1.0",
+  "description": "Zero-dependency MIT WebGL <relight-portrait> Web Component for 2.5D depth-to-normal surface reconstruction and real-time 3D point, Kelvin, and rim relighting.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/relight-portrait.js",
+  "module": "./dist/relight-portrait.js",
+  "types": "./dist/relight-portrait.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/relight-portrait.d.ts",
+      "import": "./src/index.js",
+      "default": "./dist/relight-portrait.js"
+    },
+    "./math": {
+      "import": "./src/math.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:browser": "node test/browser.playwright.mjs",
+    "demo": "node scripts/serve-demo.mjs"
+  },
+  "keywords": [
+    "webgl",
+    "webgl2",
+    "web-components",
+    "custom-element",
+    "portrait-relighting",
+    "normal-map",
+    "depth-map",
+    "rim-light",
+    "color-temperature",
+    "zero-dependency"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

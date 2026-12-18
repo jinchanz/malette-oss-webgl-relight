@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>&lt;relight-portrait&gt; — Zero-Dependency WebGL 2.5D Surface Normal &amp; Studio Relighting</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23131722'/%3E%3Ccircle cx='10' cy='10' r='5' fill='%23ffc58f'/%3E%3Cpath d='M12 18a6 6 0 0 0 6-6' stroke='%237cb4ff' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./demo.css">
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">MIT · Zero Dependencies · Custom Element</p>
+        <h1>&lt;relight-portrait&gt;</h1>
+        <p class="lead">
+          Real-time 2.5D surface normal reconstruction from grayscale depth maps (with analytic spherical-cap fallback),
+          interactive 3D point light drag, Kelvin color temperature, side-back rim lighting, and Canvas 2D fallback.
+        </p>
+      </div>
+      <div class="hero-actions">
+        <div class="badge-row">
+          <span class="pill">0 runtime deps</span>
+          <span class="pill">&lt;15 KB gzip</span>
+          <span class="pill">WebGL2/1 + 2D</span>
+        </div>
+        <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle color theme">Theme</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="stage-card" aria-label="Interactive 3D relighting viewport">
+        <div class="viewer-wrap">
+          <relight-portrait
+            id="viewer"
+            light-x="-0.42"
+            light-y="0.34"
+            light-z="0.72"
+            kelvin="4600"
+            intensity="1.2"
+            rim="0.45"
+            ambient="0.26"
+            motion="still"
+            aspect="4:5"
+            show-gizmo
+            preserve-drawing-buffer
+            alt="Interactive 3D relit portrait demo stage. Drag or use arrow keys to position the key light."
+          ></relight-portrait>
+        </div>
+        <div class="status-bar">
+          <span id="status-renderer">renderer: initializing</span>
+          <span id="status-light">light: (-0.42, 0.34, 0.72)</span>
+          <span id="status-dims">loading…</span>
+        </div>
+        <div class="normal-inspector" id="normal-inspector" hidden>
+          <img id="normal-preview-img" alt="Reconstructed tangent-space surface normal map">
+          <div>
+            <strong>Reconstructed Surface Normals</strong>
+            <p id="normal-preview-note"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="controls-card" aria-label="Studio lighting controls">
+        <div class="control-group">
+          <div class="label-row"><span>Offline Demo Scenes</span></div>
+          <div class="btn-group" id="scene-buttons"></div>
+        </div>
+
+        <div class="control-group">
+          <div class="label-row"><span>Test Local Photo + Optional Depth Map</span></div>
+          <div class="upload-row">
+            <label class="file-btn">
+              <strong>Load Photo</strong>
+              <span>Clamped &le;2048 px</span>
+              <input id="upload-color" type="file" accept="image/*">
+            </label>
+            <label class="file-btn">
+              <strong>Load Depth Map</strong>
+              <span>Grid &le;512 px</span>
+              <input id="upload-depth" type="file" accept="image/*">
+            </label>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="label-row"><span>Studio Rig Presets</span></div>
+          <div class="btn-group" id="preset-buttons">
+            <button type="button" data-preset="rembrandt" aria-pressed="true">Rembrandt 4600K</button>
+            <button type="button" data-preset="golden" aria-pressed="false">Golden Hour 2700K</button>
+            <button type="button" data-preset="cyber" aria-pressed="false">Moonlit Rim 8600K</button>
+            <button type="button" data-preset="butterfly" aria-pressed="false">Top Butterfly 5600K</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="label-row">
+            <label for="kelvin-input">Color Temperature</label>
+            <output id="kelvin-output" for="kelvin-input">4600 K</output>
+          </div>
+          <input id="kelvin-input" type="range" min="1800" max="10000" step="100" value="4600">
+        </div>
+
+        <div class="control-group">
+          <div class="label-row">
+            <label for="intensity-input">Key Light Intensity</label>
+            <output id="intensity-output" for="intensity-input">120%</output>
+          </div>
+          <input id="intensity-input" type="range" min="0" max="240" value="120">
+        </div>
+
+        <div class="control-group">
+          <div class="label-row">
+            <label for="rim-input">Side-Back Rim Light</label>
+            <output id="rim-output" for="rim-input">45%</output>
+          </div>
+          <input id="rim-input" type="range" min="0" max="160" value="45">
+        </div>
+
+        <div class="control-group">
+          <div class="label-row">
+            <label for="ambient-input">Ambient Fill</label>
+            <output id="ambient-output" for="ambient-input">26%</output>
+          </div>
+          <input id="ambient-input" type="range" min="0" max="100" value="26">
+        </div>
+
+        <div class="control-group">
+          <div class="label-row">
+            <label for="lightz-input">Light Elevation (Z)</label>
+            <output id="lightz-output" for="lightz-input">0.72</output>
+          </div>
+          <input id="lightz-input" type="range" min="20" max="150" value="72">
+        </div>
+
+        <div class="control-group">
+          <div class="label-row"><span>Idle Light Motion</span></div>
+          <div class="btn-group">
+            <button type="button" data-motion="still" aria-pressed="true">Still</button>
+            <button type="button" data-motion="orbit" aria-pressed="false">Orbit</button>
+            <button type="button" data-motion="sweep" aria-pressed="false">Sweep</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="btn-group">
+            <button type="button" id="toggle-normals" aria-pressed="false">Inspect Normals</button>
+            <button type="button" id="toggle-fallback" aria-pressed="false">Spherical-Cap Fallback</button>
+            <button type="button" id="toggle-gizmo" aria-pressed="true">Light Handle</button>
+            <button type="button" id="reset-light">Reset Light</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="label-row">
+            <span>HTML Embed</span>
+            <button type="button" id="copy-snippet">Copy HTML</button>
+          </div>
+          <pre class="snippet-box" id="snippet"></pre>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>MIT License · Drag on the portrait or use arrow keys to position the 3D key light.</span>
+      <span>
+        Need automatic neural depth &amp; portrait relighting in the browser?
+        <a href="https://malette.app/relight/" target="_blank" rel="noopener noreferrer">Malette Relight</a>
+        ·
+        <a href="https://malette.app/3d-photo/" target="_blank" rel="noopener noreferrer">Malette 3D Photo</a>
+      </span>
+    </footer>
+  </div>
+  <script type="module" src="./demo.js"></script>
+</body>
+</html>
